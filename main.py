@@ -1,28 +1,37 @@
-import os, sys
-from dotenv import load_dotenv
+import sys
+import os
 from google import genai
+from google.genai import types
+from dotenv import load_dotenv
 
 def main(*argv):
-    if len(sys.argv) != 2:
+    load_dotenv()
+
+    if len(sys.argv) < 2:
         print('Usage: main.py "prompt"')
         sys.exit(1)
     
-    model = "gemini-2.0-flash-001"
-    prompt = sys.argv[1]
-
-    load_dotenv()
+    verbose = "--verbose" in sys.argv
 
     api_key = os.environ.get("GEMINI_API_KEY")
-
     client = genai.Client(api_key=api_key)
+    
+    model = "gemini-2.0-flash-001"
+    user_prompt = sys.argv[1]
 
-    response = client.models.generate_content(model=model, contents=prompt)
+    messages = [
+        types.Content(role="user", parts=[types.Part(text=user_prompt)]),
+    ]
+
+    response = client.models.generate_content(model=model, contents=messages)
 
     metadata = response.usage_metadata
 
     print(response.text)
-    print(f"Prompt tokens: {metadata.prompt_token_count}")
-    print(f"Response tokens: {metadata.candidates_token_count}")
+    if verbose:
+        print(f"User prompt: {user_prompt}")
+        print(f"Prompt tokens: {metadata.prompt_token_count}")
+        print(f"Response tokens: {metadata.candidates_token_count}")
 
 
 if __name__ == "__main__":
