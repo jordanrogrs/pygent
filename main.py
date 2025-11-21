@@ -4,7 +4,7 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 def main(*argv):
     load_dotenv()
@@ -35,10 +35,24 @@ def main(*argv):
 
     metadata = response.usage_metadata
     functions = response.function_calls
+    function_responses = []
 
     if functions:
         for function in functions:
-            print(f"Calling function: {function.name}({function.args})")
+            result = call_function(function, verbose)
+                
+            if not result.parts:
+                raise Exception("Function response has no parts")
+            if not result.parts[0].function_response:
+                raise Exception("Function response missing function_response")
+            if not result.parts[0].function_response.response:
+                raise Exception("Function response missing function_response.response")
+                
+            function_responses.append(result.parts[0].function_response.response)
+                
+            if verbose:
+                print(f"-> {result.parts[0].function_response.response}")
+
     else: 
         print(response.text)
         if verbose:

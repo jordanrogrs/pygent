@@ -13,11 +13,12 @@ def run_python_file(working_directory, file_path, args=[]):
         return f'Error: "{file_path}" is not a Python file.'
     try:
         args = ["python", target_file] + args
+        print("DEBUG run_python_file:", abs_working_dir, target_file)
         process = subprocess.run(args, timeout=30, capture_output=True, check=True, cwd=abs_working_dir)
         result = f'STDOUT: {process.stdout}\nSTDERR: {process.stderr}'
         if process.returncode != 0:
             return result + f"Process exited with code {process.returncode}"
-        if not process.stdout:
+        if not process.stdout and not process.stderr:
             return "No output produced."
         return result
     except Exception as e:
