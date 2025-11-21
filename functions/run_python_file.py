@@ -1,4 +1,5 @@
 import os, subprocess
+from google.genai import types
 
 
 def run_python_file(working_directory, file_path, args=[]):
@@ -12,7 +13,7 @@ def run_python_file(working_directory, file_path, args=[]):
         return f'Error: "{file_path}" is not a Python file.'
     try:
         args = ["python", target_file] + args
-        process = subprocess.run(args, timeout=30, capture_output=True, check=True)
+        process = subprocess.run(args, timeout=30, capture_output=True, check=True, cwd=abs_working_dir)
         result = f'STDOUT: {process.stdout}\nSTDERR: {process.stderr}'
         if process.returncode != 0:
             return result + f"Process exited with code {process.returncode}"
@@ -22,3 +23,20 @@ def run_python_file(working_directory, file_path, args=[]):
     except Exception as e:
         return f'Error: executing Python file: {e}'
 
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Executes a python file with optional arguments, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file path to a python file to execute.",
+            ),
+            "args": types.Schema(
+                type=types.Type.STRING,
+                description="A list of optional arguments to execute with the python file.",
+            ),
+        },
+    ),
+)
