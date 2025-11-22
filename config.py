@@ -1,3 +1,4 @@
 MAX_CHARS = 10000
+MAX_PROMPTS = 20
 
 WORKING_DIR = "./calculator"
